@@ -1,0 +1,6 @@
+{
+  "name": "SeedSphere",
+  "description": "India's AI-powered agricultural biodiversity, traditional seed intelligence, climate forecasting, and 3D digital twin platform.",
+  "requestFramePermissions": ["geolocation", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

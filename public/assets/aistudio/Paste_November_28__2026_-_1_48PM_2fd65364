@@ -1,0 +1,1389 @@
+# SEEDSPHERE — ULTRA-DETAILED EXPLORE MODULE & INTERACTION IMPLEMENTATION
+
+## 1. PROJECT CONTEXT
+
+We are developing SeedSphere, an advanced AI-powered agricultural biodiversity and climate intelligence platform focused on India's traditional crop varieties.
+
+The platform combines:
+
+- AI/ML seed intelligence.
+- NASA and other open-source Earth observation datasets.
+- Sentinel-2 satellite imagery.
+- Geospatial AI and interactive mapping.
+- Climate prediction models.
+- Explainable AI (XAI).
+- Multilingual LLM + RAG agricultural assistant named Sia.
+- Realistic 3D agricultural digital twins.
+- Agricultural knowledge graphs.
+
+We already have an approved SeedSphere logo and an established visual identity.
+
+**IMPORTANT:** Do not redesign the existing brand identity or unnecessarily modify the existing landing page. Build upon the existing Explore screen design and make every element functional.
+
+The Explore page must become a comprehensive agricultural intelligence discovery system.
+
+---
+
+# 2. DESIGN SYSTEM
+
+Maintain the existing SeedSphere visual identity.
+
+### Colour palette
+
+- Primary background: #F8FAF4
+- Secondary background: #EAF2E5
+- Primary forest green: #173B2B
+- Secondary green: #76B943
+- Intelligence blue: #263C91
+- Primary text: #152A21
+- Secondary text: #66746B
+- Borders: #DCE6D8
+- White: #FFFFFF
+
+### Design principles
+
+1. Minimal, premium and scientific.
+2. Avoid generic AI-generated dashboard aesthetics.
+3. Avoid excessive gradients, glassmorphism and neon effects.
+4. Use natural agricultural imagery.
+5. Maintain generous spacing and clean typography.
+6. Use subtle transitions and micro-interactions.
+7. Every card must have a clear purpose.
+8. Use consistent icons and button styles.
+9. Prioritise mobile-first responsiveness.
+10. All screens must look like a professionally developed production application.
+
+Do not use emojis as substitutes for interface icons.
+
+---
+
+# 3. EXPLORE SCREEN — MAIN INTERFACE
+
+The Explore screen should contain the following sections.
+
+## A. Header
+
+Display:
+
+- Back navigation.
+- SeedSphere logo.
+- Hamburger menu.
+
+### Logo click
+Navigate to Home.
+
+### Back button
+Return to the previous screen without losing the current exploration state.
+
+### Hamburger menu
+
+On clicking, open a side drawer containing:
+
+- Home
+- Explore
+- Seed Intelligence
+- Climate Intelligence
+- Satellite Intelligence
+- Research
+- About SeedSphere
+- Settings
+- Help & Support
+
+Each item must navigate to its respective screen.
+
+---
+
+# 4. SEARCH ENGINE
+
+Display the search bar:
+
+"Search for a state, crop or seed variety..."
+
+The search must support three primary search types.
+
+### Search by location
+
+Examples:
+
+- Andhra Pradesh
+- Telangana
+- Visakhapatnam
+- Anantapur
+- Rajasthan
+- Maharashtra
+
+On selecting a location:
+
+1. Navigate or zoom the interactive map to that location.
+2. Display its geographical boundaries.
+3. Load available regional climate information.
+4. Load available soil information.
+5. Display documented traditional crop varieties.
+6. Show relevant regional recommendations.
+
+### Search by crop
+
+Examples:
+
+- Rice
+- Millets
+- Wheat
+- Sorghum
+- Pulses
+- Maize
+- Groundnut
+- Traditional paddy varieties.
+
+On selecting a crop:
+
+- Show its traditional varieties.
+- Show the regions where each variety is documented.
+- Display known growing conditions.
+- Display documented climate tolerance.
+- Show geographical distribution on the map.
+
+### Search by seed variety
+
+When a user searches for a particular seed:
+
+Open a dedicated Seed Profile containing:
+
+- Seed name.
+- Alternative/local names.
+- Crop category.
+- Traditional origin.
+- Geographical distribution.
+- Known growing season.
+- Soil requirements.
+- Rainfall requirements.
+- Temperature suitability.
+- Drought tolerance.
+- Flood tolerance.
+- Salinity tolerance.
+- Supporting research and documentation.
+- Data confidence and missing information.
+
+### Search behaviour
+
+- Real-time suggestions.
+- Recent searches.
+- Search history.
+- Clear search button.
+- No-results state.
+- Loading state.
+- Typo-tolerant matching.
+- Local-language search support where possible.
+
+Every result must be clickable.
+
+---
+
+# 5. ADVANCED FILTER BUTTON
+
+The filter icon beside the search bar must open a bottom sheet on mobile and a side panel on larger screens.
+
+Include the following filters.
+
+### Geographic filters
+
+- State.
+- District.
+- Region.
+- Agro-climatic zone.
+
+### Crop filters
+
+- Rice.
+- Millets.
+- Pulses.
+- Oilseeds.
+- Cereals.
+- Vegetables.
+- Other crops.
+
+### Climate resilience filters
+
+- Drought tolerant.
+- Flood tolerant.
+- Salinity tolerant.
+- Heat tolerant.
+- Low rainfall suitability.
+- Multiple stress tolerance.
+
+### Soil filters
+
+- Alluvial soil.
+- Black soil.
+- Red soil.
+- Laterite soil.
+- Sandy soil.
+- Clay soil.
+- Loamy soil.
+
+### Additional filters
+
+- Traditional varieties.
+- Registered farmer varieties.
+- Research-documented varieties.
+- Verified tolerance information.
+- Data confidence level.
+
+Buttons:
+
+- Apply Filters.
+- Reset All.
+- Cancel.
+
+When filters are applied:
+
+1. Update the search results.
+2. Update the map markers and distribution layers.
+3. Update the available seed varieties.
+4. Display the active filters.
+5. Allow users to remove individual filters.
+
+Filters must actually change the data displayed, not simply change their visual state.
+
+---
+
+# 6. INTERACTIVE INDIA MAP
+
+THIS IS ONE OF THE MOST IMPORTANT COMPONENTS OF SEEDSPHERE.
+
+Build a genuinely interactive map, not a static image of India.
+
+Use MapLibre GL JS or Mapbox GL JS with a suitable geographic data source.
+
+Use GeoJSON state and district boundaries.
+
+## Map controls
+
+### A. Map / Satellite toggle
+
+When Map is selected:
+
+- Display standard geographical boundaries.
+- Show state and district names.
+- Display relevant crop distribution layers.
+- Show geographical markers.
+
+When Satellite is selected:
+
+- Switch to actual satellite imagery.
+- Display geographical features and boundaries.
+- Support satellite layer overlays.
+- Display the source and imagery acquisition date where available.
+
+Do not use a static satellite photograph as a substitute for an interactive satellite map.
+
+### B. Zoom controls
+
+Plus button:
+- Zoom in.
+- Reveal more geographical detail.
+
+Minus button:
+- Zoom out.
+- Return to a wider geographical view.
+
+### C. Locate Me button
+
+Use browser/device geolocation.
+
+On clicking:
+
+1. Request location permission.
+2. If granted, retrieve the user's coordinates.
+3. Display a blue location marker.
+4. Reverse-geocode the coordinates to identify the state and district.
+5. Centre the map around the detected location.
+6. Load available local agricultural intelligence.
+7. Display a location information popup.
+
+If permission is denied:
+
+- Show a clear permission message.
+- Offer manual location search.
+- Never fabricate a user's location.
+
+Allow users to disable or refresh location detection.
+
+### D. Crop legend
+
+Display selectable crop categories:
+
+- Rice.
+- Millets.
+- Pulses.
+- Oilseeds.
+- Others.
+
+On selecting a category:
+
+- Highlight relevant crop distribution.
+- Update map markers.
+- Show relevant regional information.
+- Allow multiple layers to be enabled.
+- Clearly distinguish unavailable data.
+
+### E. State selection
+
+Every state must be clickable.
+
+When a user taps a state:
+
+1. Highlight its geographical boundary.
+2. Zoom into the selected state.
+3. Display a state information popup.
+4. Show available crop categories.
+5. Display available traditional seed varieties.
+6. Show regional climate information.
+7. Provide a View State Intelligence button.
+
+### F. District selection
+
+After entering a state, users must be able to select individual districts.
+
+Display:
+
+- District boundaries.
+- Available soil information.
+- Rainfall information.
+- Temperature information.
+- Documented seed varieties.
+- Agricultural stress indicators.
+
+### G. Seed distribution markers
+
+Display geographical markers for documented traditional seed varieties.
+
+When a marker is clicked, show:
+
+- Seed name.
+- Crop category.
+- Local name.
+- Region.
+- Available tolerance information.
+- View Seed Profile button.
+
+Only show geographically supported data.
+
+---
+
+# 7. REGIONAL INTELLIGENCE PROFILE
+
+When users select a state, district or location, open a dedicated regional intelligence screen.
+
+Example: Andhra Pradesh.
+
+### Header
+
+Display:
+
+- Region name.
+- State.
+- District.
+- Location coordinates where available.
+- Regional geographical map.
+
+### Section 1: Regional Overview
+
+Display:
+
+- Average annual rainfall.
+- Average temperature.
+- Major soil types.
+- Agro-climatic zone.
+- Major agricultural crops.
+- Available traditional seed varieties.
+
+Use appropriate time periods and source references for all climate values.
+
+### Section 2: Soil Intelligence
+
+Display:
+
+- Soil classification.
+- Soil texture.
+- Soil pH where available.
+- Organic carbon where available.
+- Nutrient information where available.
+- Soil suitability for different crop categories.
+
+Provide a soil distribution map.
+
+### Section 3: Climate Intelligence
+
+Display:
+
+- Historical rainfall trends.
+- Temperature trends.
+- Seasonal variations.
+- Drought vulnerability.
+- Flood vulnerability.
+- Heat stress.
+- Salinity-related risks where supported.
+
+Provide interactive charts.
+
+### Section 4: Traditional Seed Varieties
+
+Display all available documented traditional varieties associated with that region.
+
+Each card should contain:
+
+- Seed name.
+- Crop type.
+- Local name.
+- Origin.
+- Documented properties.
+- Known climate tolerance.
+- Research references.
+
+### Section 5: Recommended Seeds
+
+Rank seed varieties according to available evidence and regional suitability.
+
+Each recommendation must provide:
+
+- Suitability score.
+- Soil compatibility.
+- Rainfall compatibility.
+- Temperature compatibility.
+- Stress tolerance.
+- Explanation.
+- Data confidence.
+
+Never present estimated model scores as experimentally verified performance.
+
+### Section 6: Explore Further
+
+Buttons:
+
+- View All Seeds.
+- Explore Climate.
+- Explore Soil.
+- Run Seed Comparison.
+- Open 3D Simulation.
+
+---
+
+# 8. EXPLORE BY CATEGORY
+
+There are five primary categories on the Explore screen.
+
+Each category must open a fully functional dedicated experience.
+
+## CATEGORY 1: TRADITIONAL VARIETIES
+
+On clicking Traditional Varieties, open a Traditional Seed Discovery page.
+
+### Main features
+
+**A. Search and discovery**
+
+Allow searches by:
+
+- Seed name.
+- Crop name.
+- State.
+- District.
+- Local name.
+- Agricultural characteristic.
+
+**B. Crop category browsing**
+
+Create categories:
+
+- Rice.
+- Millets.
+- Wheat.
+- Pulses.
+- Oilseeds.
+- Cereals.
+- Other traditional crops.
+
+**C. Seed cards**
+
+Each seed card should show:
+
+- Seed name.
+- Crop type.
+- Origin.
+- State.
+- Documented characteristics.
+- Available stress tolerance.
+- Evidence availability.
+
+**D. Seed Profile**
+
+On clicking a seed card, open its complete profile.
+
+Include:
+
+1. Overview.
+2. Origin and history.
+3. Geographical distribution.
+4. Agricultural characteristics.
+5. Soil requirements.
+6. Climate requirements.
+7. Drought resistance.
+8. Flood resistance.
+9. Salinity resistance.
+10. Cultivation season.
+11. Supporting scientific references.
+12. Data confidence and missing information.
+
+**E. Seed comparison**
+
+Allow users to select up to four seed varieties.
+
+Create a comparison screen showing:
+
+- Climate suitability.
+- Soil suitability.
+- Water requirements.
+- Growth duration.
+- Stress tolerance.
+- Geographical suitability.
+- Evidence quality.
+
+Display charts and comparison tables.
+
+**F. Map integration**
+
+Provide a View on Map button.
+
+When clicked, show the geographical distribution of the selected seed.
+
+---
+
+## CATEGORY 2: CLIMATE PROFILE
+
+On clicking Climate Profile, open a dedicated Climate Intelligence screen.
+
+### A. Climate overview
+
+Allow users to select:
+
+- State.
+- District.
+- Location.
+- Agro-climatic zone.
+
+### B. Climate parameters
+
+Display:
+
+- Temperature.
+- Rainfall.
+- Humidity.
+- Seasonal precipitation.
+- Historical climate patterns.
+- Available drought indicators.
+- Flood-related indicators.
+- Heat stress indicators.
+
+### C. Interactive charts
+
+Create:
+
+- Monthly rainfall chart.
+- Temperature trend chart.
+- Historical climate comparison.
+- Seasonal rainfall distribution.
+- Climate anomaly chart.
+
+Every chart must have:
+
+- Date range selector.
+- Relevant units.
+- Data source.
+- Loading and error states.
+
+### D. Climate risk assessment
+
+Display regional risk indicators:
+
+- Drought risk.
+- Flood risk.
+- Heat stress.
+- Low rainfall conditions.
+- Unusual temperature variations.
+
+Clearly identify whether each value is historical, current or predicted.
+
+### E. Future climate scenarios
+
+Allow users to select:
+
+- Current baseline.
+- Reduced rainfall scenario.
+- Increased temperature scenario.
+- Increased rainfall scenario.
+
+Allow custom adjustments where supported.
+
+Example:
+
+"What happens if rainfall decreases by 30%?"
+
+Show the potential impact on agricultural suitability, clearly identifying simulation assumptions.
+
+### F. Climate-to-seed matching
+
+Recommend traditional varieties based on the selected regional climate profile.
+
+Provide an explanation for each recommendation.
+
+---
+
+## CATEGORY 3: SOIL INFORMATION
+
+On clicking Soil Information, open a Soil Intelligence screen.
+
+### A. Soil exploration map
+
+Display an interactive geographical soil map.
+
+Users should be able to:
+
+- Select states.
+- Select districts.
+- Zoom into regions.
+- View soil distribution.
+- Select soil categories.
+
+### B. Soil categories
+
+Include:
+
+- Alluvial.
+- Black.
+- Red.
+- Laterite.
+- Sandy.
+- Clay.
+- Loamy.
+
+Only display categories supported by the selected dataset.
+
+### C. Soil properties
+
+Display available measurements:
+
+- Soil pH.
+- Organic carbon.
+- Nitrogen.
+- Phosphorus.
+- Potassium.
+- Texture.
+- Moisture.
+- Salinity.
+
+Show measurement units and data dates.
+
+### D. Soil suitability analysis
+
+Allow users to choose a crop.
+
+Analyse available soil characteristics against the crop's documented growing requirements.
+
+Display:
+
+- Soil compatibility.
+- Suitable conditions.
+- Potential limitations.
+- Missing measurements.
+- Supporting evidence.
+
+### E. Soil and seed matching
+
+Show traditional varieties compatible with the selected soil conditions.
+
+Allow users to compare several seed varieties.
+
+### F. Soil visualisation
+
+Create optional interactive soil profile visualisations showing:
+
+- Surface layer.
+- Topsoil.
+- Subsoil.
+- Moisture distribution.
+- Root-zone characteristics.
+
+Do not imply that the 3D soil layers represent direct field measurements unless actual data is available.
+
+---
+
+## CATEGORY 4: SEED RECOMMENDATIONS
+
+This is the central AI/ML functionality.
+
+On clicking Seed Recommendations, open an intelligent seed matching workflow.
+
+### Step 1: Select location
+
+Allow:
+
+- Use my current location.
+- Search location.
+- Select state.
+- Select district.
+- Select manually on map.
+
+### Step 2: Environmental information
+
+Retrieve available:
+
+- Soil characteristics.
+- Rainfall patterns.
+- Temperature.
+- Climate conditions.
+- Agricultural stress indicators.
+
+### Step 3: Agricultural preferences
+
+Ask the user to select:
+
+- Crop category.
+- Growing season.
+- Irrigation availability.
+- Water availability.
+- Agricultural requirements.
+
+Make optional preferences skippable.
+
+### Step 4: Run analysis
+
+Display a clean processing experience.
+
+Possible stages:
+
+1. Analysing geographical location.
+2. Retrieving climate information.
+3. Evaluating soil conditions.
+4. Identifying documented traditional varieties.
+5. Evaluating stress tolerance.
+6. Ranking available seed varieties.
+
+Do not display fake progress or pretend that a model has executed when it has not.
+
+### Step 5: Recommendation results
+
+Display ranked seed cards.
+
+Each card must include:
+
+- Seed name.
+- Crop category.
+- Overall compatibility.
+- Drought tolerance.
+- Flood tolerance.
+- Salinity tolerance.
+- Soil suitability.
+- Rainfall suitability.
+- Evidence confidence.
+
+### Step 6: Explainable AI
+
+Every recommendation must contain a Why Recommended button.
+
+On clicking it, show:
+
+- Key contributing parameters.
+- Positive compatibility factors.
+- Negative compatibility factors.
+- SHAP feature contributions where an actual SHAP model is available.
+- Supporting research records.
+- Missing data.
+- Model limitations.
+
+### Step 7: Actions
+
+Allow users to:
+
+- Compare recommendations.
+- View seed profiles.
+- View geographical distribution.
+- Save recommendations.
+- Download a report.
+- Ask Sia about the recommendation.
+
+Important: If variety-level experimental data is missing, do not invent drought, flood or salinity tolerance values. Clearly label predicted, documented and unknown information separately.
+
+---
+
+## CATEGORY 5: 3D AGRICULTURAL SIMULATION
+
+This must be one of the most impressive parts of SeedSphere.
+
+On clicking 3D Simulation, open a dedicated immersive simulation environment.
+
+Use Three.js or React Three Fiber.
+
+### A. 3D terrain
+
+Display a realistic 3D agricultural landscape.
+
+Include:
+
+- Terrain elevation.
+- Agricultural fields.
+- Soil layers.
+- Water bodies.
+- Vegetation.
+- Regional geographical context.
+
+Use available geographic elevation data where possible.
+
+### B. Camera controls
+
+Allow users to:
+
+- Rotate the camera.
+- Zoom in and out.
+- Pan.
+- Change camera angle.
+- Reset camera.
+- Enter full-screen mode.
+
+### C. Environment controls
+
+Provide sliders for:
+
+- Rainfall.
+- Temperature.
+- Soil moisture.
+- Humidity.
+- Irrigation availability.
+
+### D. Climate simulations
+
+Allow the user to simulate:
+
+1. Normal rainfall.
+2. Drought conditions.
+3. Heavy rainfall.
+4. Flood scenarios.
+5. Increased temperatures.
+6. Water scarcity.
+
+### E. Visual simulation
+
+Show appropriate visual changes.
+
+Examples:
+
+- Reduced rainfall and changing soil moisture.
+- Water accumulation during flood scenarios.
+- Changing vegetation conditions.
+- Soil moisture distribution.
+- Crop growth scenario comparisons.
+
+### F. Seed comparison simulation
+
+Allow users to select two or more documented traditional varieties.
+
+Compare their predicted responses under the same scenario.
+
+### G. Before and after
+
+Provide a split-screen comparison:
+
+- Baseline environmental conditions.
+- Simulated environmental conditions.
+
+### H. Scientific transparency
+
+Display:
+
+- Model name.
+- Simulation assumptions.
+- Data source.
+- Simulation date.
+- Model confidence.
+- Known limitations.
+
+Do not claim to simulate actual crop growth accurately unless an appropriate crop model and validated parameters are integrated.
+
+---
+
+# 9. SEE ALL BUTTON
+
+When the user clicks See All beside Explore by Category:
+
+Open a complete Explore Directory.
+
+Display all available intelligence modules:
+
+1. Traditional Seed Varieties.
+2. Climate Intelligence.
+3. Soil Intelligence.
+4. Seed Recommendations.
+5. Satellite Intelligence.
+6. Geospatial Exploration.
+7. 3D Digital Twin.
+8. Seed Comparison.
+9. Agricultural Knowledge Graph.
+10. Research & Documentation.
+
+Every card must navigate to its corresponding module.
+
+---
+
+# 10. VIEW DETAILS BUTTON
+
+When a user clicks View Details on the regional information card:
+
+Open the complete Regional Intelligence Profile described earlier.
+
+Do not open an unrelated generic information page.
+
+Preserve the selected location.
+
+---
+
+# 11. YOUR REGION. OUR INTELLIGENCE. SECTION
+
+When the user clicks Explore More:
+
+Open a personalised Regional Intelligence experience.
+
+First, ask for permission to use their location.
+
+If permission is granted:
+
+- Detect coordinates.
+- Identify location.
+- Retrieve regional datasets.
+- Show available seed varieties.
+- Show soil information.
+- Show climate information.
+- Show regional agricultural insights.
+
+If permission is denied:
+
+Allow manual location selection.
+
+Display a regional dashboard with:
+
+- Location overview.
+- Climate profile.
+- Soil profile.
+- Traditional seeds.
+- Seed recommendations.
+- Regional map.
+- Available research.
+
+---
+
+# 12. SIA — AI AGRICULTURAL ASSISTANT
+
+Sia must be accessible throughout the Explore module through a subtle floating assistant button.
+
+On clicking it, open a conversational assistant interface.
+
+### Capabilities
+
+Sia should answer questions such as:
+
+- Which traditional seeds are suitable for my region?
+- Which crops tolerate drought?
+- What traditional rice varieties are documented in Andhra Pradesh?
+- What soil conditions are suitable for millets?
+- Compare two traditional varieties.
+- Explain why a seed was recommended.
+- What happens if rainfall decreases?
+
+### AI functionality
+
+Use:
+
+- LLM.
+- Retrieval-Augmented Generation.
+- Verified seed database.
+- Agricultural research documents.
+- Geographical datasets.
+- Regional climate information.
+
+### Language support
+
+- English.
+- Telugu.
+- Hindi.
+- Other Indian languages as supported.
+
+### Voice interaction
+
+Provide:
+
+- Microphone button.
+- Speech-to-text.
+- Text-to-speech.
+- Language selection.
+
+Sia must retrieve relevant information rather than inventing agricultural facts.
+
+When evidence is unavailable, Sia must explicitly say so.
+
+---
+
+# 13. SATELLITE INTELLIGENCE
+
+Add a separate Satellite Intelligence module.
+
+### Data sources
+
+Integrate appropriate open-source datasets and APIs, including:
+
+NASA:
+- MODIS.
+- Landsat.
+- GPM precipitation.
+- NASA POWER.
+- Earthdata services where applicable.
+
+ESA:
+- Sentinel-2.
+- Sentinel-1 where appropriate.
+
+Other relevant sources:
+- ISRO/Bhuvan datasets where accessible.
+- SoilGrids.
+- ERA5 climate reanalysis.
+
+### Functionality
+
+Allow users to:
+
+- Select geographical locations.
+- Select imagery dates.
+- Compare satellite imagery.
+- View NDVI.
+- View vegetation changes.
+- Analyse rainfall patterns.
+- Explore land-cover changes.
+- View drought-related indicators.
+
+Display imagery acquisition dates, processing dates, source names and resolution where available.
+
+Do not claim that NASA datasets directly provide all required agricultural measurements. Choose datasets according to their actual scientific capabilities.
+
+---
+
+# 14. AGRICULTURAL KNOWLEDGE GRAPH
+
+Create an interactive knowledge graph connecting:
+
+- Seed varieties.
+- Crop categories.
+- Soil types.
+- Climate conditions.
+- Geographical regions.
+- Environmental stress tolerance.
+- Research references.
+
+### Interactions
+
+On clicking a node:
+
+- Highlight connected nodes.
+- Display relationship details.
+- Open the corresponding seed, crop, soil or climate profile.
+- Show supporting research.
+
+Provide:
+
+- Search.
+- Zoom.
+- Pan.
+- Filter by relationship.
+- Reset graph.
+
+Use React Flow, Cytoscape.js or an appropriate graph visualisation library.
+
+---
+
+# 15. RESEARCH NAVIGATION
+
+The bottom navigation contains four tabs:
+
+- Home.
+- Explore.
+- Research.
+- More.
+
+When users click Research:
+
+Open a Research & Documentation screen.
+
+Include:
+
+1. Traditional seed research.
+2. Scientific publications.
+3. Agricultural reports.
+4. Climate datasets.
+5. Satellite data documentation.
+6. Research institutions.
+7. Dataset references.
+8. Model documentation.
+
+Allow users to search, filter and open individual research records.
+
+Provide proper source attribution and external links.
+
+---
+
+# 16. MORE NAVIGATION
+
+On clicking More, display:
+
+- About SeedSphere.
+- About Sia.
+- Technology Stack.
+- Data Sources.
+- Research Partners.
+- Settings.
+- Language Preferences.
+- Privacy Policy.
+- Terms and Conditions.
+- Help & Support.
+- Contact.
+
+Every item must have its corresponding page or working action.
+
+---
+
+# 17. GLOBAL FUNCTIONAL REQUIREMENTS
+
+These requirements apply to the entire application.
+
+### A. State management
+
+Preserve:
+
+- Selected location.
+- Selected state and district.
+- Active map layer.
+- Search query.
+- Selected crop category.
+- Active filters.
+- Selected seed varieties.
+- Current simulation settings.
+
+Navigating between pages should not unnecessarily reset the user's exploration.
+
+### B. Loading states
+
+Every data-dependent screen should have appropriate skeleton loaders.
+
+### C. Empty states
+
+When data is unavailable, explain what is missing.
+
+Never display fabricated agricultural information.
+
+### D. Error handling
+
+Handle:
+
+- Network failures.
+- API failures.
+- Location permission denial.
+- Invalid search queries.
+- Missing geographical data.
+- Satellite imagery unavailability.
+- Model execution errors.
+
+Provide Retry and alternative navigation options.
+
+### E. Data provenance
+
+For every scientific dataset, store:
+
+- Source.
+- Dataset name.
+- Collection date.
+- Geographic resolution.
+- Processing date.
+- Units.
+- Data quality.
+- Confidence.
+- Limitations.
+
+### F. Scientific transparency
+
+Clearly distinguish:
+
+1. Verified experimental observations.
+2. Published research findings.
+3. Satellite-derived measurements.
+4. Historical climate data.
+5. Model predictions.
+6. Simulated scenarios.
+7. Unknown or missing information.
+
+Never present predicted values as proven scientific measurements.
+
+### G. Mobile responsiveness
+
+Prioritise mobile devices.
+
+- Bottom sheets for filters.
+- Full-screen map exploration.
+- Touch-friendly controls.
+- Swipeable cards.
+- Readable charts.
+- Responsive typography.
+- Proper keyboard behaviour.
+- Accessible touch targets.
+
+### H. Performance
+
+- Lazy-load large modules.
+- Load 3D assets only when needed.
+- Cache geographical datasets.
+- Avoid unnecessary API calls.
+- Use efficient map rendering.
+- Optimise satellite imagery.
+- Use pagination for large seed databases.
+
+---
+
+# 18. SUGGESTED TECHNICAL ARCHITECTURE
+
+Frontend:
+- React.
+- TypeScript.
+- Tailwind CSS.
+- Framer Motion.
+
+Maps:
+- MapLibre GL JS.
+- GeoJSON.
+- OpenStreetMap-compatible tiles.
+- Mapbox if configured.
+
+3D:
+- Three.js.
+- React Three Fiber.
+- Drei.
+
+Charts:
+- Recharts.
+- Apache ECharts.
+
+Backend:
+- Python FastAPI.
+- PostgreSQL.
+- PostGIS.
+
+AI/ML:
+- Python.
+- XGBoost.
+- Random Forest.
+- PyTorch where appropriate.
+- SHAP.
+
+Satellite:
+- NASA Earthdata.
+- NASA POWER API.
+- Google Earth Engine where access and permissions are configured.
+- Copernicus Sentinel data services.
+
+Climate:
+- ERA5.
+- IMD datasets where available.
+- NASA GPM.
+
+Soil:
+- SoilGrids.
+- Relevant Indian soil datasets where accessible.
+
+AI Assistant:
+- LLM.
+- RAG.
+- Vector database.
+- Verified agricultural knowledge base.
+
+---
+
+# 19. IMPORTANT IMPLEMENTATION INSTRUCTIONS
+
+Do not merely create attractive static pages.
+
+Every button, icon, filter, map marker, category card, navigation tab and interactive component must have an actual working action.
+
+When a user clicks an option:
+
+1. Perform the expected action.
+2. Open the correct screen or modal.
+3. Load the relevant information.
+4. Preserve the selected context.
+5. Provide a clear route back.
+
+Do not implement fake data as real agricultural research.
+
+If a real API or dataset is not yet configured, use clearly labelled demonstration data and build the integration interface so it can be connected later.
+
+Do not use hardcoded Visakhapatnam coordinates as the user's location.
+
+Do not create dead-end pages or buttons that only produce visual animations.
+
+Do not remove existing working features.
+
+Do not replace the approved SeedSphere logo.
+
+---
+
+# 20. FINAL EXPECTED USER JOURNEY
+
+The complete experience should work like this:
+
+USER OPENS SEEDSPHERE
+↓
+LANDING PAGE
+↓
+CLICKS EXPLORE SEEDSPHERE
+↓
+EXPLORE DASHBOARD
+↓
+SEARCHES OR SELECTS LOCATION
+↓
+INTERACTIVE INDIA MAP
+↓
+SELECTS STATE / DISTRICT
+↓
+REGIONAL INTELLIGENCE PROFILE
+↓
+EXPLORES TRADITIONAL SEED VARIETIES
+↓
+OPENS SEED PROFILE
+↓
+CHECKS CLIMATE AND SOIL COMPATIBILITY
+↓
+RUNS AI SEED RECOMMENDATIONS
+↓
+EXPLORES EXPLAINABLE AI RESULTS
+↓
+COMPARES SEED VARIETIES
+↓
+OPENS 3D AGRICULTURAL SIMULATION
+↓
+ASKS SIA FOR ADDITIONAL INFORMATION
+↓
+SAVES OR DOWNLOADS THE RESULTS
+
+The user should be able to move between all these experiences without losing their selected location or previously selected varieties.
+
+## FINAL QUALITY EXPECTATION
+
+Build SeedSphere as a production-oriented, research-grade agricultural intelligence platform.
+
+The interface must feel like a combination of a sophisticated geospatial intelligence application, a scientific research platform and a modern agricultural technology product.
+
+Prioritise actual functionality, reliable data, scientific credibility and a consistent premium user experience over decorative animations.
+
+**The ultimate goal: A user should be able to select any supported region in India, explore its traditional seed biodiversity, understand its climate and soil conditions, receive evidence-backed seed recommendations and investigate agricultural scenarios through interactive 3D visualisation — all within SeedSphere.**
