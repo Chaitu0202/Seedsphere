@@ -14,7 +14,8 @@ export type ScreenId =
   | 'directory'
   | 'research'
   | 'more'
-  | 'personalized-region';
+  | 'personalized-region'
+  | 'marketplace';
 
 export type CropCategory =
   | 'Rice'
@@ -220,4 +221,35 @@ export interface XaiRecommendation {
   negativeFactors: { factor: string; contribution: number; detail: string }[];
   limitations: string[];
   explanation: string;
+}
+
+export interface MarketplaceListing {
+  id: string;
+  seedId: string;
+  title: string;
+  category: CropCategory;
+  fpoSupplier: string;
+  stateOrigin: string;
+  pricePerKg: number;
+  unitLabel: string;
+  rating: number;
+  reviewCount: number;
+  germinationPct: number;
+  stockKg: number;
+  certification: string;
+  imageUrl: string;
+}
+
+export interface CartItem {
+  listing: MarketplaceListing;
+  quantityKg: number;
+}
+
+export interface SiaChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  isError?: boolean;
+  errorCode?: string;
+  matchedSeedIds?: string[];
 }

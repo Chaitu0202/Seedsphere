@@ -10,6 +10,7 @@ import {
   Network,
   Satellite,
   Settings,
+  ShoppingBag,
   Sprout,
   X,
 } from 'lucide-react';
@@ -40,6 +41,7 @@ export const SideDrawer: React.FC = () => {
     { label: 'Seed Intelligence', icon: Sprout, screen: 'recommendations' },
     { label: 'Climate Intelligence', icon: CloudSun, screen: 'climate' },
     { label: 'Satellite Intelligence', icon: Satellite, screen: 'satellite' },
+    { label: 'MarketPlace', icon: ShoppingBag, screen: 'marketplace' },
     { label: '3D Digital Twin', icon: Box, screen: 'simulation-3d' },
     { label: 'Knowledge Graph', icon: Network, screen: 'knowledge-graph' },
     { label: 'Research', icon: BookOpen, screen: 'research' },

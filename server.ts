@@ -347,11 +347,12 @@ app.get('/api/geo/reverse', async (req, res) => {
   }
 });
 
-// Sia AI Agricultural Assistant (Gemini 4 Hydrogen + RAG Context)
+// Sia AI Agricultural Assistant (Gemini 4 Hydrogen + Structured Multi-Turn RAG)
 app.post('/api/sia/chat', async (req, res) => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     res.status(503).json({
+      errorCode: 'API_KEY_MISSING',
       error: 'GEMINI_API_KEY is not configured in server secrets. Please set GEMINI_API_KEY in Settings > Secrets.',
     });
     return;
@@ -389,10 +390,10 @@ app.post('/api/sia/chat', async (req, res) => {
     'You are Sia, the SeedSphere AI Agricultural Biodiversity Assistant for India.',
     `Respond clearly in ${targetLang}.`,
     'STRICT SCIENTIFIC GROUNDING RULES:',
-    '1. Base all specific variety names, tolerances, rainfall figures, soil measurements, and citations strictly on the VERIFIED RETRIEVED CONTEXT provided below.',
+    '1. Base all specific variety names, tolerances, rainfall figures, soil measurements, marketplace stock, and citations strictly on the VERIFIED RETRIEVED CONTEXT provided below.',
     '2. Explicitly separate verified documented facts from model estimates or general agronomic principles.',
     '3. If specific variety-level experimental data (such as salinity ECe, flood survival days, or local trial yields) is NOT present in the retrieved context, explicitly state that it is unverified or unavailable in the current SeedSphere database rather than inventing figures.',
-    '4. Keep answers concise, structured, farmer- and researcher-friendly, with clear units (mm, °C, dS/m, pH).',
+    '4. Keep answers concise, well-structured (short bullet points), farmer- and researcher-friendly, with clear units (mm, °C, dS/m, pH, ₹/kg).',
     activeLocation ? `Active user exploration region: ${activeLocation}` : '',
     '',
     'VERIFIED RETRIEVED CONTEXT:',
@@ -401,36 +402,58 @@ app.post('/api/sia/chat', async (req, res) => {
     .filter(Boolean)
     .join('\n');
 
-  try {
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
+  const sanitizedHistory = history
+    .filter((turn) => turn && typeof turn.text === 'string' && turn.text.trim())
+    .slice(-8)
+    .map((turn) => ({
+      role: turn.role === 'user' ? ('user' as const) : ('model' as const),
+      parts: [{ text: turn.text.trim() }],
+    }));
+
+  const contents = [
+    ...sanitizedHistory,
+    { role: 'user' as const, parts: [{ text: message.trim() }] },
+  ];
+
+  const ai = new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
       },
-    });
+    },
+  });
 
-    const formattedHistory = history
-      .slice(-6)
-      .map((turn) => `${turn.role === 'user' ? 'User' : 'Sia'}: ${turn.text}`)
-      .join('\n');
-
-    const prompt = formattedHistory
-      ? `${formattedHistory}\nUser: ${message.trim()}`
-      : message.trim();
-
-    const response = await ai.models.generateContent({
+  const callGemini = () =>
+    ai.models.generateContent({
       model: 'gemini-4-hydrogen',
-      contents: prompt,
+      contents,
       config: {
         systemInstruction,
+        temperature: 0.35,
       },
     });
+
+  try {
+    let response;
+    try {
+      response = await callGemini();
+    } catch (firstErr: unknown) {
+      const firstMsg = firstErr instanceof Error ? firstErr.message : '';
+      if (firstMsg.includes('429') || firstMsg.includes('503') || firstMsg.includes('UNAVAILABLE')) {
+        await new Promise((r) => setTimeout(r, 650));
+        response = await callGemini();
+      } else {
+        throw firstErr;
+      }
+    }
 
     const reply = response.text?.trim();
     if (!reply) {
-      res.status(502).json({ error: 'Empty response received from Gemini API.' });
+      res.status(502).json({
+        errorCode: 'EMPTY_RESPONSE',
+        error: 'Empty response received from Gemini API.',
+      });
       return;
     }
 
@@ -441,9 +464,21 @@ app.post('/api/sia/chat', async (req, res) => {
     });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : 'Unknown Gemini API error';
-    const status = msg.includes('403') || msg.includes('PERMISSION_DENIED') ? 403 : 502;
+    const isPermissionOrBilling =
+      msg.includes('403') || msg.includes('PERMISSION_DENIED') || msg.includes('billing') || msg.includes('free tier');
+    const isQuota = msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED');
+    const status = isPermissionOrBilling ? 403 : isQuota ? 429 : 502;
+    const errorCode = isPermissionOrBilling
+      ? 'BILLING_OR_KEY_REQUIRED'
+      : isQuota
+        ? 'QUOTA_EXCEEDED'
+        : 'UPSTREAM_ERROR';
+
     res.status(status).json({
-      error: `Unable to reach Sia AI (${msg}). Please verify GEMINI_API_KEY in Settings > Secrets.`,
+      errorCode,
+      error: isPermissionOrBilling
+        ? 'Gemini API access requires a billing-enabled project or updated GEMINI_API_KEY in Settings > Secrets (403 PERMISSION_DENIED).'
+        : `Unable to reach Sia AI (${msg}). Please verify GEMINI_API_KEY in Settings > Secrets.`,
     });
   }
 });

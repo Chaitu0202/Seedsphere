@@ -1,15 +1,18 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import {
+  CartItem,
   CropCategory,
   FilterState,
+  MarketplaceListing,
   RegionData,
   ScreenId,
   SeedVariety,
+  SiaChatMessage,
   SiaLanguage,
   SimulationSettings,
   UserLocationState,
 } from '../types/seedsphere';
-import { REGIONS, SEED_VARIETIES } from '../data/seedSphereData';
+import { MARKETPLACE_LISTINGS, REGIONS, RESEARCH_RECORDS, SEED_VARIETIES } from '../data/seedSphereData';
 import { findStateByCoordinates } from '../data/indiaGeo';
 
 export const DEFAULT_FILTERS: FilterState = {
@@ -98,12 +101,33 @@ interface AppStateContextValue {
   siaDraftPrompt: string;
   setSiaDraftPrompt: (prompt: string) => void;
   openSiaWithPrompt: (prompt: string) => void;
+  siaMessages: SiaChatMessage[];
+  siaLoading: boolean;
+  sendSiaMessage: (text: string) => Promise<void>;
+  clearSiaMessages: () => void;
+  appendSiaNotice: (text: string) => void;
 
   moreSubPage: string | null;
   setMoreSubPage: (sub: string | null) => void;
 
   unitsSystem: 'metric' | 'imperial';
   setUnitsSystem: (u: 'metric' | 'imperial') => void;
+
+  userName: string;
+  setUserName: (name: string) => void;
+
+  cartItems: CartItem[];
+  addToCart: (listing: MarketplaceListing, qty?: number) => void;
+  updateCartQty: (listingId: string, qty: number) => void;
+  removeFromCart: (listingId: string) => void;
+  clearCart: () => void;
+  isCartOpen: boolean;
+  setIsCartOpen: (open: boolean) => void;
+  cartCount: number;
+  cartSubtotal: number;
+
+  isAlertsOpen: boolean;
+  setIsAlertsOpen: (open: boolean) => void;
 }
 
 const AppStateContext = createContext<AppStateContextValue | null>(null);
@@ -173,8 +197,20 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [isSiaOpen, setIsSiaOpen] = useState(false);
   const [siaLanguage, setSiaLanguage] = useState<SiaLanguage>('en');
   const [siaDraftPrompt, setSiaDraftPrompt] = useState('');
+  const [siaMessages, setSiaMessages] = useState<SiaChatMessage[]>([
+    {
+      id: 'welcome',
+      role: 'assistant',
+      text: 'Hello, I am Sia — SeedSphere’s agricultural biodiversity assistant. Ask me about traditional Indian seed varieties, drought/flood tolerances, soil compatibility, marketplace stock, or 3D simulation behavior.',
+    },
+  ]);
+  const [siaLoading, setSiaLoading] = useState(false);
   const [moreSubPage, setMoreSubPage] = useState<string | null>(null);
   const [unitsSystem, setUnitsSystem] = useState<'metric' | 'imperial'>('metric');
+  const [userName, setUserName] = useState<string>('Dogga Chaitanya');
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isAlertsOpen, setIsAlertsOpen] = useState(false);
 
   const navigate = useCallback((screen: ScreenId, options?: { resetHistory?: boolean }) => {
     setActiveScreen(screen);
@@ -461,6 +497,171 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setIsSiaOpen(true);
   }, []);
 
+  const clearSiaMessages = useCallback(() => {
+    setSiaMessages([
+      {
+        id: `welcome-${Date.now()}`,
+        role: 'assistant',
+        text: 'Conversation reset. Ask Sia about regional seeds, climate stress tolerances, soil data, or marketplace FPO lots.',
+      },
+    ]);
+  }, []);
+
+  const appendSiaNotice = useCallback((text: string) => {
+    setSiaMessages((prev) => [
+      ...prev,
+      { id: `n-${Date.now()}`, role: 'assistant', text, isError: true },
+    ]);
+  }, []);
+
+  const sendSiaMessage = useCallback(
+    async (rawText: string) => {
+      const content = rawText.trim();
+      if (!content || siaLoading) return;
+
+      const userMsg: SiaChatMessage = {
+        id: `u-${Date.now()}`,
+        role: 'user',
+        text: content,
+      };
+      const historySnapshot = [...siaMessages.filter((m) => !m.isError), userMsg];
+      setSiaMessages((prev) => [...prev, userMsg]);
+      setSiaLoading(true);
+
+      try {
+        const q = content.toLowerCase();
+        const tokens = q.split(/\s+/).filter((t) => t.length > 2);
+        const matchedSeeds = SEED_VARIETIES.filter((s) => {
+          const hay = `${s.name} ${s.localNames.join(' ')} ${s.cropCategory} ${s.origin} ${s.states.join(' ')} ${s.tolerance.drought} ${s.tolerance.flood} ${s.tolerance.salinity} ${s.tolerance.heat}`.toLowerCase();
+          return tokens.some((t) => hay.includes(t)) || s.states.includes(selectedRegion.id);
+        }).slice(0, 7);
+
+        const seedLines = matchedSeeds.map((s) => {
+          const states = s.states.map((id) => REGIONS.find((r) => r.id === id)?.name ?? id).join(', ');
+          return `SEED: ${s.name} (${s.botanicalName}, ${s.cropCategory}) | Local: ${s.localNames.join(', ')} | States: ${states} | Season: ${s.growingSeason} (${s.durationDays}) | Rain: ${s.rainfallRangeMm[0]}-${s.rainfallRangeMm[1]} mm | Temp: ${s.tempRangeC[0]}-${s.tempRangeC[1]}°C | Soils: ${s.soilRequirements.join(', ')} | Tolerances -> Drought: ${s.tolerance.drought}, Flood: ${s.tolerance.flood}, Salinity: ${s.tolerance.salinity}, Heat: ${s.tolerance.heat} | Missing: ${s.missingInformation.join('; ')} | Ref: ${s.researchReferences[0]?.source} (${s.researchReferences[0]?.year})`;
+        });
+
+        const districtLines = selectedRegion.districts
+          .slice(0, 3)
+          .map(
+            (d) =>
+              `DISTRICT: ${d.name} (${selectedRegion.name}) | Soil: ${d.soilType}, pH ${d.soilMetrics.ph ?? 'N/A'}, Rain ${d.avgRainfallMm} mm, Temp ${d.avgTempC}°C | Stressors: ${d.stressIndicators.join(', ')}`
+          );
+
+        const regionLine = `REGION: ${selectedRegion.name} (${selectedRegion.agroClimaticZone}) | Rain: ${selectedRegion.avgRainfallMm} mm (${selectedRegion.rainfallPeriod}) | Temp: ${selectedRegion.avgTempC}°C | Major Soil: ${selectedRegion.majorSoilType} (${selectedRegion.soilOverview.phRange} pH) | Risks: Drought=${selectedRegion.climateRisks.drought}, Flood=${selectedRegion.climateRisks.flood}, Heat=${selectedRegion.climateRisks.heatStress}, Salinity=${selectedRegion.climateRisks.salinity}`;
+
+        const simLine = `SIMULATION_ACTIVE: Preset=${simulation.preset}, Rainfall=${simulation.rainfallMm}mm, Temp=${simulation.temperatureC}°C, Moisture=${simulation.soilMoisturePct}%, Irrigation=${simulation.irrigationAvailable ? 'ON' : 'OFF'}, Comparing=[${simulation.compareSeedIds.join(' vs ')}]`;
+
+        const marketLines = MARKETPLACE_LISTINGS.slice(0, 4).map(
+          (m) => `MARKETPLACE: ${m.title} | ₹${m.pricePerKg}/kg | Germ ${m.germinationPct}% | Stock ${m.stockKg}kg | FPO: ${m.fpoSupplier}`
+        );
+
+        const researchLines = RESEARCH_RECORDS.slice(0, 3).map(
+          (r) => `RESEARCH: ${r.title} — ${r.authorsOrOrg} (${r.year})`
+        );
+
+        const ragContext = [
+          regionLine,
+          ...districtLines,
+          ...seedLines,
+          simLine,
+          ...marketLines,
+          ...researchLines,
+        ]
+          .filter(Boolean)
+          .join('\n');
+
+        const resp = await fetch('/api/sia/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: content,
+            language: siaLanguage,
+            history: historySnapshot.slice(-8).map((m) => ({ role: m.role, text: m.text })),
+            ragContext,
+            activeLocation: selectedRegion.name,
+          }),
+        });
+        const json = await resp.json();
+        if (!resp.ok) {
+          setSiaMessages((prev) => [
+            ...prev,
+            {
+              id: `e-${Date.now()}`,
+              role: 'assistant',
+              text: json.error || `HTTP ${resp.status}`,
+              isError: true,
+              errorCode: json.errorCode,
+            },
+          ]);
+          return;
+        }
+
+        const replyText = String(json.reply || '');
+        const mentionedSeeds = SEED_VARIETIES.filter((s) =>
+          replyText.toLowerCase().includes(s.name.toLowerCase())
+        ).map((s) => s.id);
+
+        setSiaMessages((prev) => [
+          ...prev,
+          {
+            id: `a-${Date.now()}`,
+            role: 'assistant',
+            text: replyText,
+            matchedSeedIds: mentionedSeeds.slice(0, 4),
+          },
+        ]);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Unable to reach Sia AI service.';
+        setSiaMessages((prev) => [
+          ...prev,
+          { id: `e-${Date.now()}`, role: 'assistant', text: msg, isError: true },
+        ]);
+      } finally {
+        setSiaLoading(false);
+      }
+    },
+    [siaLoading, siaMessages, selectedRegion, simulation, siaLanguage]
+  );
+
+  const addToCart = useCallback((listing: MarketplaceListing, qty = 1) => {
+    setCartItems((prev) => {
+      const existing = prev.find((i) => i.listing.id === listing.id);
+      if (existing) {
+        return prev.map((i) =>
+          i.listing.id === listing.id ? { ...i, quantityKg: i.quantityKg + qty } : i
+        );
+      }
+      return [...prev, { listing, quantityKg: qty }];
+    });
+  }, []);
+
+  const updateCartQty = useCallback((listingId: string, qty: number) => {
+    if (qty <= 0) {
+      setCartItems((prev) => prev.filter((i) => i.listing.id !== listingId));
+      return;
+    }
+    setCartItems((prev) =>
+      prev.map((i) => (i.listing.id === listingId ? { ...i, quantityKg: qty } : i))
+    );
+  }, []);
+
+  const removeFromCart = useCallback((listingId: string) => {
+    setCartItems((prev) => prev.filter((i) => i.listing.id !== listingId));
+  }, []);
+
+  const clearCart = useCallback(() => setCartItems([]), []);
+
+  const cartCount = useMemo(
+    () => cartItems.reduce((acc, item) => acc + item.quantityKg, 0),
+    [cartItems]
+  );
+
+  const cartSubtotal = useMemo(
+    () => cartItems.reduce((acc, item) => acc + item.listing.pricePerKg * item.quantityKg, 0),
+    [cartItems]
+  );
+
   const value: AppStateContextValue = {
     activeScreen,
     history,
@@ -514,10 +715,28 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     siaDraftPrompt,
     setSiaDraftPrompt,
     openSiaWithPrompt,
+    siaMessages,
+    siaLoading,
+    sendSiaMessage,
+    clearSiaMessages,
+    appendSiaNotice,
     moreSubPage,
     setMoreSubPage,
     unitsSystem,
     setUnitsSystem,
+    userName,
+    setUserName,
+    cartItems,
+    addToCart,
+    updateCartQty,
+    removeFromCart,
+    clearCart,
+    isCartOpen,
+    setIsCartOpen,
+    cartCount,
+    cartSubtotal,
+    isAlertsOpen,
+    setIsAlertsOpen,
   };
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;

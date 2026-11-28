@@ -2,10 +2,13 @@ import React, { Suspense, lazy } from 'react';
 import { AppStateProvider, useAppState } from './context/AppStateContext';
 import { AppHeader } from './components/AppHeader';
 import { BottomNav } from './components/BottomNav';
+import { DesktopSidebar } from './components/DesktopSidebar';
+import { TopWorkspaceBar } from './components/TopWorkspaceBar';
 import { SideDrawer } from './components/SideDrawer';
 import { FilterSheet } from './components/FilterSheet';
 import { DemoModal } from './components/DemoModal';
 import { SiaAssistant } from './components/SiaAssistant';
+import { CartDrawer } from './components/CartDrawer';
 import { HomeScreen } from './screens/HomeScreen';
 import { ExploreScreen } from './screens/ExploreScreen';
 
@@ -52,6 +55,9 @@ const PersonalizedRegionScreen = lazy(() =>
   import('./screens/PersonalizedRegionScreen').then((m) => ({
     default: m.PersonalizedRegionScreen,
   }))
+);
+const MarketplaceScreen = lazy(() =>
+  import('./screens/MarketplaceScreen').then((m) => ({ default: m.MarketplaceScreen }))
 );
 
 const ScreenSkeleton: React.FC = () => (
@@ -104,20 +110,27 @@ const AppShell: React.FC = () => {
         return <MoreScreen />;
       case 'personalized-region':
         return <PersonalizedRegionScreen />;
+      case 'marketplace':
+        return <MarketplaceScreen />;
       default:
         return <HomeScreen />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAF4] text-[#152A21] flex flex-col">
-      <AppHeader />
-      <main className="flex-1">
-        <Suspense fallback={<ScreenSkeleton />}>{renderScreen()}</Suspense>
-      </main>
+    <div className="min-h-screen bg-[#F8FAF4] text-[#152A21] flex">
+      <DesktopSidebar />
+      <div className="flex-1 min-w-0 flex flex-col">
+        <AppHeader />
+        <TopWorkspaceBar />
+        <main className="flex-1">
+          <Suspense fallback={<ScreenSkeleton />}>{renderScreen()}</Suspense>
+        </main>
+      </div>
       <BottomNav />
       <SideDrawer />
       <FilterSheet />
+      <CartDrawer />
       <DemoModal />
       <SiaAssistant />
     </div>

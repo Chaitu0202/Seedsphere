@@ -15,6 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
+import { SEED_VARIETIES } from '../data/seedSphereData';
 import { SiaLanguage } from '../types/seedsphere';
 
 interface MorePageMeta {
@@ -49,13 +50,20 @@ export const MoreScreen: React.FC = () => {
     clearRecentSearches,
     resetFilters,
     setIsSiaOpen,
+    userName,
+    setUserName,
+    savedSeedIds,
+    openSeedProfile,
   } = useAppState();
 
   const [contactSent, setContactSent] = useState(false);
   const [contactMsg, setContactMsg] = useState('');
 
   if (moreSubPage) {
-    const active = ITEMS.find((i) => i.id === moreSubPage) ?? ITEMS[0];
+    const active =
+      moreSubPage === 'saved'
+        ? { id: 'saved', title: 'Saved Seed Varieties', subtitle: 'Bookmarked traditional landraces & accessions' }
+        : ITEMS.find((i) => i.id === moreSubPage) ?? ITEMS[0];
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-5">
         <button
@@ -122,8 +130,52 @@ export const MoreScreen: React.FC = () => {
             </p>
           )}
 
+          {moreSubPage === 'saved' && (
+            <div className="space-y-2.5">
+              {savedSeedIds.length === 0 ? (
+                <p className="text-sm text-[#66746B]">
+                  No varieties bookmarked yet. Save varieties from Explore or Seed Profiles.
+                </p>
+              ) : (
+                savedSeedIds.map((sid) => {
+                  const seed = SEED_VARIETIES.find((s) => s.id === sid);
+                  if (!seed) return null;
+                  return (
+                    <button
+                      key={seed.id}
+                      type="button"
+                      onClick={() => openSeedProfile(seed.id)}
+                      className="w-full rounded-2xl bg-[#F8FAF4] border border-[#DCE6D8] hover:border-[#76B943] p-3 flex items-center justify-between text-left cursor-pointer"
+                    >
+                      <div>
+                        <p className="text-sm font-semibold text-[#152A21]">{seed.name}</p>
+                        <p className="text-xs text-[#66746B]">
+                          {seed.cropCategory} · {seed.growingSeason} · {seed.origin}
+                        </p>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-[#66746B]" />
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          )}
+
           {moreSubPage === 'settings' && (
             <div className="space-y-4 text-sm">
+              <div className="py-2 border-b border-[#DCE6D8] space-y-1.5">
+                <label htmlFor="profile-name-input" className="block font-semibold text-[#152A21]">
+                  Workspace Display Name
+                </label>
+                <input
+                  id="profile-name-input"
+                  type="text"
+                  value={userName}
+                  onChange={(e) => setUserName(e.target.value)}
+                  placeholder="Enter your name"
+                  className="w-full max-w-sm h-10 px-3 rounded-xl bg-[#F8FAF4] border border-[#DCE6D8] text-sm text-[#152A21]"
+                />
+              </div>
               <div className="flex items-center justify-between py-2 border-b border-[#DCE6D8]">
                 <div>
                   <div className="font-semibold text-[#152A21]">Measurement Units</div>

@@ -1,44 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MessageSquare, Mic, MicOff, Send, Volume2, X } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  MessageSquare,
+  Mic,
+  MicOff,
+  RotateCcw,
+  Send,
+  Trash2,
+  Volume2,
+  X,
+} from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
-import { REGIONS, RESEARCH_RECORDS, SEED_VARIETIES } from '../data/seedSphereData';
+import { SEED_VARIETIES } from '../data/seedSphereData';
 import { SiaLanguage } from '../types/seedsphere';
-
-interface ChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  text: string;
-  isError?: boolean;
-}
-
-function buildRagContext(query: string, selectedStateId: string): string {
-  const q = query.toLowerCase();
-  const activeRegion = REGIONS.find((r) => r.id === selectedStateId);
-
-  const matchedSeeds = SEED_VARIETIES.filter((s) => {
-    const hay = `${s.name} ${s.localNames.join(' ')} ${s.cropCategory} ${s.origin} ${s.states.join(' ')} ${s.tolerance.drought} ${s.tolerance.flood} ${s.tolerance.salinity}`.toLowerCase();
-    const tokens = q.split(/\s+/).filter((t) => t.length > 2);
-    return (
-      tokens.some((t) => hay.includes(t)) ||
-      s.states.includes(selectedStateId)
-    );
-  }).slice(0, 6);
-
-  const seedLines = matchedSeeds.map((s) => {
-    const states = s.states.map((id) => REGIONS.find((r) => r.id === id)?.name ?? id).join(', ');
-    return `SEED: ${s.name} (${s.botanicalName}, ${s.cropCategory}) | Local: ${s.localNames.join(', ')} | States: ${states} | Season: ${s.growingSeason} (${s.durationDays}) | Rain: ${s.rainfallRangeMm[0]}–${s.rainfallRangeMm[1]} mm | Temp: ${s.tempRangeC[0]}–${s.tempRangeC[1]}°C | Soils: ${s.soilRequirements.join(', ')} | Tolerances -> Drought: ${s.tolerance.drought}, Flood: ${s.tolerance.flood}, Salinity: ${s.tolerance.salinity}, Heat: ${s.tolerance.heat} | Missing: ${s.missingInformation.join('; ')} | Ref: ${s.researchReferences[0]?.source} (${s.researchReferences[0]?.year})`;
-  });
-
-  const regionLine = activeRegion
-    ? `REGION: ${activeRegion.name} (${activeRegion.agroClimaticZone}) | Rain: ${activeRegion.avgRainfallMm} mm (${activeRegion.rainfallPeriod}) | Temp: ${activeRegion.avgTempC}°C | Major Soil: ${activeRegion.majorSoilType} (${activeRegion.soilOverview.phRange} pH) | Risks: Drought=${activeRegion.climateRisks.drought}, Flood=${activeRegion.climateRisks.flood}, Heat=${activeRegion.climateRisks.heatStress}, Salinity=${activeRegion.climateRisks.salinity}`
-    : '';
-
-  const researchLines = RESEARCH_RECORDS.slice(0, 3).map(
-    (r) => `RESEARCH: ${r.title} — ${r.authorsOrOrg} (${r.year})`
-  );
-
-  return [regionLine, ...seedLines, ...researchLines].filter(Boolean).join('\n');
-}
 
 export const SiaAssistant: React.FC = () => {
   const {
@@ -49,17 +24,15 @@ export const SiaAssistant: React.FC = () => {
     siaDraftPrompt,
     setSiaDraftPrompt,
     selectedRegion,
+    siaMessages,
+    siaLoading,
+    sendSiaMessage,
+    clearSiaMessages,
+    appendSiaNotice,
+    openSeedProfile,
   } = useAppState();
 
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'welcome',
-      role: 'assistant',
-      text: 'Hello, I am Sia — SeedSphere’s agricultural biodiversity assistant. Ask me about traditional Indian seed varieties, drought/flood tolerances, soil compatibility, or regional climate insights.',
-    },
-  ]);
   const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
   const [listening, setListening] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
 
@@ -74,47 +47,19 @@ export const SiaAssistant: React.FC = () => {
     if (listRef.current) {
       listRef.current.scrollTop = listRef.current.scrollHeight;
     }
-  }, [messages, loading]);
+  }, [siaMessages, siaLoading, isSiaOpen]);
 
-  const sendMessage = async (textOverride?: string) => {
+  const handleSubmit = async (textOverride?: string) => {
     const content = (textOverride ?? input).trim();
-    if (!content || loading) return;
-
-    const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: 'user', text: content };
-    const nextHistory = [...messages, userMsg];
-    setMessages(nextHistory);
+    if (!content || siaLoading) return;
     if (!textOverride) setInput('');
-    setLoading(true);
+    await sendSiaMessage(content);
+  };
 
-    try {
-      const ragContext = buildRagContext(content, selectedRegion.id);
-      const resp = await fetch('/api/sia/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: content,
-          language: siaLanguage,
-          history: nextHistory.slice(-6).map((m) => ({ role: m.role, text: m.text })),
-          ragContext,
-          activeLocation: selectedRegion.name,
-        }),
-      });
-      const json = await resp.json();
-      if (!resp.ok) {
-        throw new Error(json.error || `HTTP ${resp.status}`);
-      }
-      setMessages((prev) => [
-        ...prev,
-        { id: `a-${Date.now()}`, role: 'assistant', text: json.reply },
-      ]);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to reach Sia AI service.';
-      setMessages((prev) => [
-        ...prev,
-        { id: `e-${Date.now()}`, role: 'assistant', text: msg, isError: true },
-      ]);
-    } finally {
-      setLoading(false);
+  const handleRetryLast = () => {
+    const lastUser = [...siaMessages].reverse().find((m) => m.role === 'user');
+    if (lastUser) {
+      sendSiaMessage(lastUser.text);
     }
   };
 
@@ -122,15 +67,7 @@ export const SiaAssistant: React.FC = () => {
     const SpeechRec =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRec) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `e-${Date.now()}`,
-          role: 'assistant',
-          text: 'Voice recognition is not supported in this browser. Please type your question.',
-          isError: true,
-        },
-      ]);
+      appendSiaNotice('Voice recognition is not supported in this browser. Please type your question.');
       return;
     }
     const rec = new SpeechRec();
@@ -149,7 +86,10 @@ export const SiaAssistant: React.FC = () => {
       if (transcript) setInput(transcript);
       setListening(false);
     };
-    rec.onerror = () => setListening(false);
+    rec.onerror = () => {
+      setListening(false);
+      appendSiaNotice('Microphone permission was blocked or timed out. Please type your query.');
+    };
     rec.onend = () => setListening(false);
     rec.start();
   };
@@ -157,7 +97,7 @@ export const SiaAssistant: React.FC = () => {
   const speakText = (text: string) => {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
+    const utter = new SpeechSynthesisUtterance(text.replace(/[*#`]/g, ''));
     utter.lang =
       siaLanguage === 'te'
         ? 'te-IN'
@@ -171,7 +111,6 @@ export const SiaAssistant: React.FC = () => {
 
   return (
     <>
-      {/* Subtle Floating Assistant Button */}
       {!isSiaOpen && (
         <button
           type="button"
@@ -184,20 +123,19 @@ export const SiaAssistant: React.FC = () => {
         </button>
       )}
 
-      {/* Assistant Conversational Panel */}
       {isSiaOpen && (
-        <div className="fixed bottom-20 right-4 left-4 sm:left-auto sm:w-[410px] z-50 rounded-3xl bg-[#F8FAF4] border border-[#DCE6D8] shadow-2xl overflow-hidden flex flex-col max-h-[75vh]">
+        <div className="fixed bottom-20 right-4 left-4 sm:left-auto sm:w-[420px] z-50 rounded-3xl bg-[#F8FAF4] border border-[#DCE6D8] shadow-2xl overflow-hidden flex flex-col max-h-[78vh]">
           <div className="px-4 py-3 bg-[#173B2B] text-white flex items-center justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <div className="font-display text-sm font-bold flex items-center gap-2">
                 <span>Sia · Agricultural AI</span>
               </div>
-              <div className="text-[10px] text-white/75">
-                Grounded in SeedSphere verified records · {selectedRegion.name}
+              <div className="text-[10px] text-white/75 truncate">
+                Grounded in SeedSphere records · {selectedRegion.name}
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               <select
                 value={siaLanguage}
                 onChange={(e) => setSiaLanguage(e.target.value as SiaLanguage)}
@@ -211,6 +149,15 @@ export const SiaAssistant: React.FC = () => {
               </select>
               <button
                 type="button"
+                onClick={clearSiaMessages}
+                title="Reset chat"
+                aria-label="Reset chat"
+                className="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
                 onClick={() => setIsSiaOpen(false)}
                 aria-label="Close Sia"
                 className="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center cursor-pointer"
@@ -221,7 +168,7 @@ export const SiaAssistant: React.FC = () => {
           </div>
 
           <div ref={listRef} className="flex-1 overflow-y-auto p-3.5 space-y-3">
-            {messages.map((m) => (
+            {siaMessages.map((m) => (
               <div
                 key={m.id}
                 className={`flex flex-col ${
@@ -229,16 +176,50 @@ export const SiaAssistant: React.FC = () => {
                 }`}
               >
                 <div
-                  className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
+                  className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
                     m.role === 'user'
                       ? 'bg-[#173B2B] text-white'
                       : m.isError
-                        ? 'bg-amber-50 border border-amber-200 text-amber-900'
+                        ? 'bg-amber-50 border border-amber-200 text-amber-950'
                         : 'bg-white border border-[#DCE6D8] text-[#152A21]'
                   }`}
                 >
+                  {m.isError && (
+                    <div className="flex items-center gap-1.5 font-semibold text-amber-800 mb-1">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        {m.errorCode === 'BILLING_OR_KEY_REQUIRED'
+                          ? 'Gemini API Key / Billing Required'
+                          : 'Assistant Notice'}
+                      </span>
+                    </div>
+                  )}
                   {m.text}
                 </div>
+
+                {m.matchedSeedIds && m.matchedSeedIds.length > 0 && (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {m.matchedSeedIds.map((sid) => {
+                      const seed = SEED_VARIETIES.find((s) => s.id === sid);
+                      if (!seed) return null;
+                      return (
+                        <button
+                          key={sid}
+                          type="button"
+                          onClick={() => {
+                            openSeedProfile(sid);
+                            setIsSiaOpen(false);
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAF2E5] hover:bg-[#DCE6D8] text-[10px] font-semibold text-[#173B2B] cursor-pointer"
+                        >
+                          <span>{seed.name}</span>
+                          <ArrowUpRight className="w-3 h-3" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
                 {m.role === 'assistant' && !m.isError && (
                   <button
                     type="button"
@@ -250,27 +231,38 @@ export const SiaAssistant: React.FC = () => {
                     <span>Listen</span>
                   </button>
                 )}
+
+                {m.isError && (
+                  <button
+                    type="button"
+                    onClick={handleRetryLast}
+                    className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-amber-800 hover:text-amber-950 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Retry last prompt</span>
+                  </button>
+                )}
               </div>
             ))}
-            {loading && (
+            {siaLoading && (
               <div className="text-xs text-[#66746B] italic">
                 Retrieving verified regional records and generating response...
               </div>
             )}
           </div>
 
-          {/* Quick Suggested Prompts */}
           <div className="px-3 py-1.5 border-t border-[#DCE6D8]/70 bg-white flex items-center gap-1.5 overflow-x-auto">
             {[
               `Best drought seeds for ${selectedRegion.name}?`,
               'Compare Swarna-Sub1 and Pokkali',
               'What soil suits millets?',
+              'Which seeds are in stock in Marketplace?',
             ].map((p) => (
               <button
                 key={p}
                 type="button"
-                onClick={() => sendMessage(p)}
-                className="px-2.5 py-1 rounded-full bg-[#EAF2E5] text-[10px] font-medium text-[#173B2B] whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={() => handleSubmit(p)}
+                className="px-2.5 py-1 rounded-full bg-[#EAF2E5] hover:bg-[#DCE6D8] text-[10px] font-medium text-[#173B2B] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {p}
               </button>
@@ -280,7 +272,7 @@ export const SiaAssistant: React.FC = () => {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              sendMessage();
+              handleSubmit();
             }}
             className="p-2.5 bg-white border-t border-[#DCE6D8] flex items-center gap-1.5"
           >
@@ -301,11 +293,11 @@ export const SiaAssistant: React.FC = () => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask Sia about seeds, climate, or soil..."
-              className="flex-1 h-9 px-3 rounded-xl bg-[#F8FAF4] border border-[#DCE6D8] text-xs text-[#152A21] focus:outline-none"
+              className="flex-1 h-9 px-3 rounded-xl bg-[#F8FAF4] border border-[#DCE6D8] text-xs text-[#152A21] focus:outline-none focus:border-[#173B2B]"
             />
             <button
               type="submit"
-              disabled={!input.trim() || loading}
+              disabled={!input.trim() || siaLoading}
               aria-label="Send message"
               className="w-9 h-9 rounded-xl bg-[#173B2B] text-white flex items-center justify-center shrink-0 disabled:opacity-50 cursor-pointer"
             >

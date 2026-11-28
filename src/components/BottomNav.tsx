@@ -48,7 +48,7 @@ export const BottomNav: React.FC = () => {
   return (
     <nav
       aria-label="Primary bottom navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#DCE6D8] shadow-[0_-4px_20px_rgba(21,42,33,0.06)]"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#DCE6D8] shadow-[0_-4px_20px_rgba(21,42,33,0.06)]"
     >
       <div className="max-w-3xl mx-auto grid grid-cols-4 h-16 px-2">
         {items.map((item) => {

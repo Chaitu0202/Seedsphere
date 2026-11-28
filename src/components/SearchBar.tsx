@@ -32,7 +32,17 @@ function matchText(source: string, query: string): boolean {
   return false;
 }
 
-export const SearchBar: React.FC = () => {
+interface SearchBarProps {
+  compact?: boolean;
+  placeholder?: string;
+  enableShortcut?: boolean;
+}
+
+export const SearchBar: React.FC<SearchBarProps> = ({
+  compact = false,
+  placeholder = 'Search for a state, crop or seed variety...',
+  enableShortcut = false,
+}) => {
   const {
     searchQuery,
     setSearchQuery,
@@ -50,6 +60,20 @@ export const SearchBar: React.FC = () => {
 
   const [focused, setFocused] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!enableShortcut) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === '/') {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setFocused(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [enableShortcut]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -99,10 +123,15 @@ export const SearchBar: React.FC = () => {
     suggestions.locations.length > 0 || suggestions.crops.length > 0 || suggestions.seeds.length > 0;
 
   return (
-    <div ref={wrapperRef} className="relative z-20">
-      <div className="flex items-center gap-2 bg-white border border-[#DCE6D8] rounded-full px-4 h-12 shadow-[0_2px_12px_rgba(21,42,33,0.05)] focus-within:border-[#173B2B] focus-within:ring-2 focus-within:ring-[#76B943]/25 transition-all">
+    <div ref={wrapperRef} className="relative z-20 w-full">
+      <div
+        className={`flex items-center gap-2 bg-white border border-[#DCE6D8] rounded-full px-4 shadow-[0_2px_10px_rgba(21,42,33,0.04)] focus-within:border-[#173B2B] focus-within:ring-2 focus-within:ring-[#76B943]/25 transition-all ${
+          compact ? 'h-10' : 'h-12'
+        }`}
+      >
         <Search className="w-4 h-4 text-[#66746B] shrink-0" />
         <input
+          ref={inputRef}
           type="text"
           value={searchQuery}
           onFocus={() => setFocused(true)}
@@ -110,8 +139,8 @@ export const SearchBar: React.FC = () => {
             setSearchQuery(e.target.value);
             setFocused(true);
           }}
-          placeholder="Search for a state, crop or seed variety..."
-          aria-label="Search for a state, crop or seed variety"
+          placeholder={placeholder}
+          aria-label={placeholder}
           className="w-full bg-transparent text-sm text-[#152A21] placeholder:text-[#66746B] focus:outline-none"
         />
         {searchQuery && (

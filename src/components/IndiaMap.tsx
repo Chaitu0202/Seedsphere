@@ -17,6 +17,9 @@ interface IndiaMapProps {
   onSelectDistrict?: (district: DistrictData) => void;
   focusSeedId?: string | null;
   overlayLayer?: 'none' | 'ndvi' | 'precipitation';
+  externalDataset?: NasaDatasetLayer;
+  hideTopControls?: boolean;
+  controlsSide?: 'left' | 'right';
 }
 
 interface NasaStationTelemetry {
@@ -150,6 +153,9 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({
   onSelectDistrict,
   focusSeedId = null,
   overlayLayer = 'none',
+  externalDataset,
+  hideTopControls = false,
+  controlsSide,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -183,12 +189,16 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({
   const [nasaStations, setNasaStations] = useState<Record<string, NasaStationTelemetry>>({});
   const [nasaLoaded, setNasaLoaded] = useState(false);
 
-  // Sync external SatelliteScreen overlayLayer prop with nasaDataset
+  // Sync external overlayLayer / externalDataset prop with nasaDataset
   useEffect(() => {
+    if (externalDataset) {
+      setNasaDataset(externalDataset);
+      return;
+    }
     if (overlayLayer === 'ndvi') setNasaDataset('ndvi');
     else if (overlayLayer === 'precipitation') setNasaDataset('rain');
     else if (variant === 'satellite' && overlayLayer === 'none') setNasaDataset('biome');
-  }, [overlayLayer, variant]);
+  }, [overlayLayer, variant, externalDataset]);
 
   // Fetch live NASA POWER multi-state telemetry grid once
   useEffect(() => {
@@ -835,7 +845,10 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({
   const activeDatasetMeta =
     NASA_DATASETS.find((d) => d.id === nasaDataset) ?? NASA_DATASETS[0];
   const activeTelemetry = nasaStations[hoveredStateId ?? selectedStateId];
-  const controlsRight = variant === 'explore' || variant === 'satellite';
+  const controlsRight =
+    controlsSide !== undefined
+      ? controlsSide === 'right'
+      : variant === 'explore' || variant === 'satellite';
 
   const cycleHomeNasaLayer = () => {
     const idx = NASA_DATASETS.findIndex((d) => d.id === nasaDataset);
@@ -844,22 +857,23 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({
   };
 
   return (
-    <div className="relative w-full rounded-3xl overflow-hidden border border-[#DCE6D8] bg-[#0B2D26]">
+    <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-[#DCE6D8] bg-[#0B2D26]">
       <div ref={containerRef} className={`w-full ${heightClass}`} />
 
       {/* Top-Left NASA Dataset Layer Switcher */}
-      {variant === 'home' ? (
-        <button
-          type="button"
-          onClick={cycleHomeNasaLayer}
-          title="Cycle NASA Earth Observation layer"
-          className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#152A21]/80 backdrop-blur-sm border border-white/20 text-white text-[11px] font-medium hover:bg-[#173B2B] transition-colors cursor-pointer"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-[#A4E063]" />
-          <span>{activeDatasetMeta.label}</span>
-          <span className="text-white/60">· Switch</span>
-        </button>
-      ) : (
+      {!hideTopControls && (
+        variant === 'home' ? (
+          <button
+            type="button"
+            onClick={cycleHomeNasaLayer}
+            title="Cycle NASA Earth Observation layer"
+            className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#152A21]/80 backdrop-blur-sm border border-white/20 text-white text-[11px] font-medium hover:bg-[#173B2B] transition-colors cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#A4E063]" />
+            <span>{activeDatasetMeta.label}</span>
+            <span className="text-white/60">· Switch</span>
+          </button>
+        ) : (
         <div className="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-[#152A21]/80 backdrop-blur-sm border border-white/20 max-w-[65%] sm:max-w-none">
           {NASA_DATASETS.map((ds) => {
             const active = nasaDataset === ds.id;
@@ -880,10 +894,11 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({
             );
           })}
         </div>
+        )
       )}
 
       {/* Map / Satellite Segmented Toggle (top-right on Explore & Satellite screens) */}
-      {variant !== 'home' && (
+      {!hideTopControls && variant !== 'home' && (
         <div className="absolute top-3 right-3 z-10 inline-flex items-center p-1 rounded-full bg-[#152A21]/80 backdrop-blur-sm border border-white/20">
           <button
             type="button"
@@ -922,22 +937,22 @@ export const IndiaMap: React.FC<IndiaMapProps> = ({
         )}
       </div>
 
-      {/* Reference-Matching Floating Selected Region / Location Callout */}
+      {/* Reference-Matching Floating Selected Region Callout */}
       {variant === 'home' && (
         <button
           type="button"
           onClick={() => openRegionProfile(selectedRegion.id)}
-          className="hidden sm:flex absolute top-3 right-3 z-10 items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white/95 border border-[#DCE6D8] shadow-md text-left hover:bg-white transition-colors cursor-pointer"
+          className="hidden sm:flex absolute bottom-16 right-16 z-10 items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white/95 border border-[#DCE6D8] shadow-md text-left hover:bg-white transition-colors cursor-pointer"
         >
           <span className="w-2.5 h-2.5 rounded-full bg-[#263C91] ring-4 ring-[#263C91]/20 shrink-0" />
           <div>
             <span className="block text-xs font-semibold text-[#152A21] leading-tight">
               {userLocation.status === 'granted' && userLocation.label
                 ? userLocation.label
-                : `${selectedRegion.name} (${selectedRegion.code})`}
+                : selectedRegion.name}
             </span>
             <span className="block text-[10px] text-[#488D2B] font-medium">
-              Explore local varieties →
+              Explore Region →
             </span>
           </div>
         </button>

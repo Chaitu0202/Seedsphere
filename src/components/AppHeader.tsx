@@ -8,7 +8,7 @@ export const AppHeader: React.FC<{ title?: string }> = () => {
   const isHome = activeScreen === 'home';
 
   return (
-    <header className="sticky top-0 z-30 bg-[#F8FAF4]/90 backdrop-blur-md border-b border-[#DCE6D8]/70">
+    <header className="lg:hidden sticky top-0 z-30 bg-[#F8FAF4]/90 backdrop-blur-md border-b border-[#DCE6D8]/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Left zone: on Home show Logo; on Explore/Inner screens show Back button */}
         {isHome ? (
